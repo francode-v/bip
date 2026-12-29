@@ -1,0 +1,23 @@
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_setenvif.c>
+  SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Preservar header Authorization en PHP-FPM / CGI / LSAPI (EasyApache 4 / ea-php84)
+  RewriteCond %{HTTP:Authorization} ^(.*)
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
+
+  # Bloquear acceso directo a directorios internos y archivos sensibles
+  RewriteRule ^(?:src|data|web|tests|docs|client-native|server-go)(?:/|$) - [F,L]
+  RewriteRule ^(?:\.|config\.php$|config\.example\.php$|config\.json$|Dockerfile$|go\.mod$|README\.md$|.*\.exe$) - [F,L]
+
+  # Enrutar todas las peticiones al front controller
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.php [QSA,L]
+</IfModule>
