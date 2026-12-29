@@ -1,5 +1,5 @@
-.env
-config.php
-data/message.json
-data/*.lock
-data/.message-*
+/.env
+/config.php
+/data/message.json
+/data/*.lock
+/data/.message-*
